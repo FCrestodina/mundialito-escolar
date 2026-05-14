@@ -129,10 +129,32 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 <div id="app"></div>
 <script>
 var SK='mundialito_v2';
-var S=(function(){try{return JSON.parse(localStorage.getItem(SK))||blank()}catch(e){return blank()}})();
-var _homeView=S.teams.length===0;
 function blank(){return{screen:'home',teams:[],groupCount:2,advancePerGroup:2,groups:[],knockout:null,champion:null,activeGroup:0}}
-function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function _loadState(){
+  // Prioridad 1: hash en la URL (favorito guardado)
+  try{
+    var h=location.hash.slice(1);
+    if(h.length>10){
+      var d=JSON.parse(decodeURIComponent(escape(atob(h))));
+      if(d.screen&&Array.isArray(d.teams)){
+        history.replaceState(null,'',location.pathname);
+        return d;
+      }
+    }
+  }catch(e){}
+  // Prioridad 2: localStorage
+  try{return JSON.parse(localStorage.getItem(SK))||blank()}catch(e){return blank()}
+}
+var S=_loadState();
+var _homeView=S.teams.length===0;
+function save(){
+  try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}
+  // Actualizar hash para que el favorito siempre tenga el estado actual
+  try{
+    var code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    history.replaceState(null,'',location.pathname+'#'+code);
+  }catch(e){}
+}
 var _uid=Date.now();
 function uid(){return(++_uid).toString(36)}
 function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
