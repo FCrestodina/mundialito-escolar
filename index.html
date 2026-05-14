@@ -21,6 +21,8 @@
 html{font-size:16px}
 body{font-family:'Archivo',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;-webkit-font-smoothing:antialiased}
 #app{max-width:480px;margin:0 auto;padding:0 16px 48px;min-height:100vh}
+@media(min-width:600px){#app{max-width:600px;padding:0 24px 48px}}
+@media(min-width:800px){#app{max-width:680px;padding:0 32px 48px}}
 h2{font-size:1.25rem;font-weight:800}
 h3{font-size:1rem;font-weight:700}
 .progress-bar{display:flex;gap:4px;margin-bottom:20px}
@@ -44,11 +46,16 @@ h3{font-size:1rem;font-weight:700}
 .stpr-btn:hover{background:var(--border);color:var(--t1)}
 .stpr-val{width:58px;text-align:center;font-weight:800;font-size:1.125rem;border:none;border-left:2px solid var(--border);border-right:2px solid var(--border);height:44px;background:#fff;color:var(--t1);font-family:'Archivo',sans-serif}
 .stpr-val:focus{outline:none}
-.tabs{display:flex;background:var(--bg);border-radius:var(--r-sm);padding:4px;margin-bottom:14px;overflow-x:auto;gap:2px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
+.tabs-wrap{position:relative;background:var(--bg);border-radius:var(--r-sm);margin-bottom:14px}
+.tabs{display:flex;padding:4px 4px 8px;overflow-x:auto;gap:2px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{height:4px}
+.tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.tabs::-webkit-scrollbar-track{background:transparent}
+.tabs-fade{position:absolute;right:0;top:0;bottom:8px;width:36px;background:linear-gradient(to right,transparent,var(--bg));border-radius:0 var(--r-sm) var(--r-sm) 0;pointer-events:none}
 .tab{flex:0 0 auto;padding:8px 14px;border:none;border-radius:8px;background:transparent;font-family:'Archivo',sans-serif;font-size:.8125rem;font-weight:700;color:var(--t2);cursor:pointer;white-space:nowrap;transition:all .2s}
 .tab.active{background:#fff;color:var(--blue);box-shadow:var(--sh)}
-.stn-tbl{width:100%;border-collapse:collapse;font-size:.8125rem}
+.stn-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:0 2px}
+.stn-tbl{width:100%;border-collapse:collapse;font-size:.8125rem;min-width:320px}
 .stn-tbl th{font-weight:700;color:var(--t3);text-align:center;padding:4px 4px 8px;font-size:.6875rem;text-transform:uppercase;letter-spacing:.05em}
 .stn-tbl th:first-child,.stn-tbl th:nth-child(2){text-align:left}
 .stn-tbl td{text-align:center;padding:8px 4px;border-top:1px solid var(--bg)}
@@ -102,10 +109,20 @@ h3{font-size:1rem;font-weight:700}
 .back-btn{display:inline-flex;align-items:center;gap:5px;color:var(--t2);font-size:.875rem;font-weight:600;background:none;border:none;cursor:pointer;padding:4px 0;margin-bottom:6px;font-family:'Archivo',sans-serif}
 .back-btn:hover{color:var(--t1)}
 .sticky{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 60%,transparent);padding:16px 0 0;margin-top:12px}
-.app-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 0 12px}
 .sum-row{display:flex;justify-content:space-between;font-size:.8125rem;padding:4px 0;border-bottom:1px solid var(--bg)}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+.modal-box{background:#fff;border-radius:var(--r);padding:24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.code-ta{width:100%;border:2px solid var(--border);border-radius:var(--r-sm);padding:12px;font-size:.75rem;font-family:monospace;height:110px;resize:none;outline:none;color:var(--t1);line-height:1.5;word-break:break-all}
+.code-ta:focus{border-color:var(--blue)}
+.import-section{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+.import-section summary{cursor:pointer;font-size:.875rem;font-weight:600;color:var(--t2);padding:4px 0;user-select:none}
+.import-section summary:hover{color:var(--t1)}
+.import-section[open] summary{color:var(--t1);margin-bottom:12px}
+.btn-code{background:var(--bg);border:1.5px solid var(--border);color:var(--t2);padding:6px 12px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Archivo',sans-serif;display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn-code:hover{border-color:var(--blue);color:var(--blue)}
+.app-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 0 12px;gap:8px}
 </style>
 </head>
 <body>
@@ -220,6 +237,49 @@ function suggestGroups(n){if(n<=3)return 1;if(n<=8)return 2;if(n<=12)return 3;if
 function koName(q){if(q<=2)return'Final directa';if(q<=4)return'Semifinales';if(q<=8)return'Cuartos de final';if(q<=16)return'Octavos de final';return'Ronda de '+q}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
+function encodeState(){try{return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){return''}}
+function decodeState(code){try{var d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!d.screen||!Array.isArray(d.teams))throw 0;return d}catch(e){return null}}
+function closeModal(){var m=document.getElementById('_modal');if(m)m.remove()}
+function copyModalCode(btn){
+  var ta=document.getElementById('_mcode');if(!ta)return;
+  ta.select();var ok=false;
+  try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(ta.value).catch(function(){});
+  var orig=btn.textContent;btn.innerHTML='&#10003; Copiado!';
+  setTimeout(function(){btn.textContent=orig},2200);
+}
+function showCodeModal(){
+  closeModal();
+  var code=encodeState();
+  var div=document.createElement('div');div.id='_modal';div.className='modal-bg';
+  div.onclick=function(e){if(e.target===div)closeModal()};
+  var box=document.createElement('div');box.className='modal-box';
+  box.innerHTML='<h3 style="margin-bottom:6px">&#128190; Código del torneo</h3>'+
+    '<p style="font-size:.8125rem;color:var(--t2);margin-bottom:14px">Guardá este código. Si se borran los datos del navegador, podés restaurar el torneo pegándolo en la pantalla de inicio.</p>'+
+    '<textarea class="code-ta" id="_mcode" readonly onclick="this.select()">'+code+'</textarea>'+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+    '<button class="btn btn-p" style="flex:1;font-size:.875rem" onclick="copyModalCode(this)">Copiar código</button>'+
+    '<button class="btn btn-o" style="flex:1;font-size:.875rem" onclick="closeModal()">Cerrar</button>'+
+    '</div>';
+  div.appendChild(box);document.body.appendChild(div);
+  setTimeout(function(){var t=document.getElementById('_mcode');if(t)t.select()},80);
+}
+function importFromCode(){
+  var inp=document.getElementById('_importInput');
+  if(!inp||!inp.value.trim()){alert('Ingresá el código del torneo.');return}
+  var data=decodeState(inp.value);
+  if(!data){alert('Código inválido. Verificá que lo copiaste completo.');return}
+  S=data;_homeView=false;render();
+}
+function codeBtn(){return '<button class="btn-code" onclick="showCodeModal()">&#128190; Código</button>'}
+function updateTabsFade(){
+  var tabs=document.querySelector('.tabs');
+  var fade=document.querySelector('.tabs-fade');
+  if(!tabs||!fade)return;
+  function check(){fade.style.opacity=(tabs.scrollLeft+tabs.clientWidth>=tabs.scrollWidth-2)?'0':'1'}
+  check();tabs.addEventListener('scroll',check,{passive:true});
+}
+
 function render(){
   save();
   var app=document.getElementById('app');
@@ -231,6 +291,7 @@ function render(){
   else if(S.screen==='champion'){html=renderChampion();setTimeout(confetti,100)}
   else{html=renderHome()}
   app.innerHTML=html;
+  updateTabsFade();
 }
 
 function progress(cur){
@@ -247,7 +308,13 @@ function renderHome(){
     '<div style="display:flex;flex-direction:column;gap:10px">'+
     '<button class="btn btn-p btn-block btn-lg" onclick="startNew()">&#10022; Nuevo torneo</button>'+
     (ongoing?'<button class="btn btn-o btn-block" onclick="continueGame()">Continuar torneo en curso</button>':'')+
-    '</div>';
+    (ongoing?'<button class="btn btn-ghost btn-block" onclick="showCodeModal()">&#128190; Ver código del torneo</button>':'')+
+    '</div>'+
+    '<details class="import-section">'+
+    '<summary>&#128269; Restaurar torneo desde código</summary>'+
+    '<textarea class="code-ta" id="_importInput" placeholder="Pegá el código del torneo aquí..." style="margin-top:10px"></textarea>'+
+    '<button class="btn btn-o btn-block" style="margin-top:8px" onclick="importFromCode()">Restaurar torneo</button>'+
+    '</details>';
 }
 
 function renderSetup(){
@@ -303,9 +370,9 @@ function renderGroups(){
   for(var i=0;i<S.groups.length;i++)
     tabsHtml+='<button class="tab'+(i===S.activeGroup?' active':'')+'" onclick="setAG('+i+')">'+esc(S.groups[i].name)+'</button>';
   return '<div class="app-hd"><h2>Fase de grupos</h2>'+
-    '<span class="badge badge-blue">'+S.groups.length+' grupo'+(S.groups.length!==1?'s':'')+'</span></div>'+
+    '<div style="display:flex;align-items:center;gap:8px">'+codeBtn()+'<span class="badge badge-blue">'+S.groups.length+' grupo'+(S.groups.length!==1?'s':'')+'</span></div></div>'+
     '<div class="progress-bar">'+progress('groups')+'</div>'+
-    '<div class="tabs">'+tabsHtml+'</div>'+
+    '<div class="tabs-wrap"><div class="tabs">'+tabsHtml+'</div><div class="tabs-fade"></div></div>'+
     (g?renderGroupCard(g):'')+
     (done?'<div class="alert al-ok">&#10003; Todos los partidos jugados. &iexcl;Listo para la eliminatoria!</div>'+
       '<button class="btn btn-g btn-block btn-lg" onclick="goKO()">Armar eliminatoria &rarr;</button>':
@@ -335,12 +402,12 @@ function renderGroupCard(g){
     '<div class="card-hd"><h3>'+esc(g.name)+'</h3>'+
     '<span style="font-size:.8125rem;color:var(--t3)">'+g.teamIds.length+' equipos</span></div>'+
     '<div class="sec-lbl">Posiciones</div>'+
-    '<table class="stn-tbl"><thead><tr>'+
+    '<div class="stn-wrap"><table class="stn-tbl"><thead><tr>'+
     '<th>#</th><th>Equipo</th><th title="Partidos jugados">PJ</th>'+
     '<th title="Ganados">PG</th><th title="Empatados">PE</th><th title="Perdidos">PP</th>'+
     '<th title="Goles a favor">GF</th><th title="Goles en contra">GC</th>'+
     '<th title="Diferencia de gol">DIF</th><th title="Puntos">PTS</th>'+
-    '</tr></thead><tbody>'+tbody+'</tbody></table>'+
+    '</tr></thead><tbody>'+tbody+'</tbody></table></div>'+
     '<div class="sec-lbl">Fixture</div>'+fixture+'</div>';
 }
 
@@ -369,7 +436,7 @@ function renderMatchRow(m,gi,mi){
 
 function renderKO(){
   var ko=S.knockout;
-  var html='<div class="app-hd"><h2>Eliminatoria</h2><span class="badge badge-amber">&#127942;</span></div>'+
+  var html='<div class="app-hd"><h2>Eliminatoria</h2><div style="display:flex;align-items:center;gap:8px">'+codeBtn()+'<span class="badge badge-amber">&#127942;</span></div></div>'+
     '<div class="progress-bar">'+progress('knockout')+'</div>';
   for(var ri=0;ri<ko.rounds.length;ri++) html+=renderRound(ko.rounds[ri],ri);
   html+='<div style="margin-top:14px"><button class="btn btn-ghost" onclick="askReset()">&larr; Reiniciar torneo</button></div>';
