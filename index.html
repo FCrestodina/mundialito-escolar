@@ -255,7 +255,6 @@ function clearKODownstream(ri,mi){
   if(mi%2===0&&nm.homeId===oldW){nm.homeId=null;nm.homeGoals=null;nm.awayGoals=null;nm.winnerId=null;clearKODownstream(ri+1,nmi)}
   else if(mi%2===1&&nm.awayId===oldW){nm.awayId=null;nm.homeGoals=null;nm.awayGoals=null;nm.winnerId=null;clearKODownstream(ri+1,nmi)}
 }
-function suggestGroups(n){if(n<=3)return 1;if(n<=8)return 2;if(n<=12)return 3;if(n<=16)return 4;if(n<=24)return 6;if(n<=32)return 8;if(n<=48)return 12;return 16}
 function koName(q){if(q<=2)return'Final directa';if(q<=4)return'Semifinales';if(q<=8)return'Cuartos de final';if(q<=16)return'Octavos de final';return'Ronda de '+q}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
